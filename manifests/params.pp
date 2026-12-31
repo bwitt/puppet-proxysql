@@ -9,9 +9,10 @@ class proxysql::params {
       $package_provider = 'dpkg'
       $package_dependencies = []
 
-      # ProxySQL does not publish 2.7.x packages for Debian 13 (trixie) and later.
+      # ProxySQL does not publish 2.7.x packages for Debian 13 (trixie), Ubuntu 26.04 (resolute) and later.
       # Fresh installs on those releases default to the 3.0.x series instead.
-      if $facts['os']['name'] == 'Debian' and versioncmp($facts['os']['release']['major'], '13') >= 0 {
+      if ($facts['os']['name'] == 'Debian' and versioncmp($facts['os']['release']['major'], '13') >= 0) or
+      ($facts['os']['name'] == 'Ubuntu' and versioncmp($facts['os']['release']['major'], '26.04') >= 0) {
         $fallback_version = '3.0.11'
       } else {
         $fallback_version = '2.7.1'

@@ -11,8 +11,9 @@ describe 'proxysql' do
           facts
         end
 
-        # Upstream does not publish the 2.7.x repository for Debian 13+ and EL10+, fresh installs default to 3.0.x there
+        # Upstream does not publish the 2.7.x repository for Debian 13+, Ubuntu 26.04+ and EL10+, fresh installs default to 3.0.x there
         default_series = if (facts[:os]['name'] == 'Debian' && facts[:os]['release']['major'].to_i >= 13) ||
+                            (facts[:os]['name'] == 'Ubuntu' && facts[:os]['release']['major'].to_f >= 26.04) ||
                             (facts[:os]['family'] == 'RedHat' && facts[:os]['release']['major'].to_i >= 10)
                            '3.0'
                          else
@@ -199,5 +200,17 @@ describe 'proxysql' do
         end
       end
     end
+  end
+
+  # facterdb has no Ubuntu 26.04 facts yet, derive them from 24.04
+  context 'on Ubuntu 26.04' do
+    let(:facts) do
+      base = on_supported_os['ubuntu-24.04-x86_64']
+      release = { 'full' => '26.04', 'major' => '26.04' }
+      base.merge(os: base[:os].merge('release' => release, 'distro' => base[:os]['distro'].merge('codename' => 'resolute', 'release' => release)))
+    end
+
+    it { is_expected.to compile.with_all_deps }
+    it { is_expected.to contain_apt__source('proxysql_repo').with_location('http://repo.proxysql.com/ProxySQL/proxysql-3.0.x/resolute/') }
   end
 end

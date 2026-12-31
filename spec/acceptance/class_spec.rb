@@ -3,8 +3,9 @@
 require 'spec_helper_acceptance'
 
 describe 'proxysql class' do
-  # ProxySQL does not publish 2.7.x packages for Debian 13+ and EL10+
+  # ProxySQL does not publish 2.7.x packages for Debian 13+, Ubuntu 26.04+ and EL10+
   no_27_repo = (fact('os.name') == 'Debian' && fact('os.release.major').to_i >= 13) ||
+               (fact('os.name') == 'Ubuntu' && fact('os.release.major').to_f >= 26.04) ||
                (fact('os.family') == 'RedHat' && fact('os.release.major').to_i >= 10)
 
   context 'Upgrading to version 2.7', unless: no_27_repo do
